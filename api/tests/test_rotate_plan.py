@@ -73,6 +73,20 @@ def test_status_by_due_date(due: date, status: str) -> None:
     assert row.due == due and row.status == status
 
 
+def test_a_fresh_30_day_key_is_left_alone_until_it_is_due_soon() -> None:
+    thirty = key(sensitive=True, period_days=30)
+    fresh = classify(thirty, ks(TODAY - timedelta(days=4)), TODAY, AFTER)  # due in 26 days
+    assert fresh.status == "ok"
+    old = classify(thirty, ks(TODAY - timedelta(days=15)), TODAY, AFTER)  # half a period
+    assert old.status == "this_session"
+    near = classify(thirty, ks(TODAY - timedelta(days=25)), TODAY, AFTER)  # due in 5 days
+    assert near.status == "due_soon"
+    person = classify(
+        thirty, ks(TODAY - timedelta(days=4), due_override=date(2026, 12, 1)), TODAY, AFTER
+    )
+    assert person.status == "this_session"  # a date a person set always wins
+
+
 def test_a_date_set_by_a_person_replaces_last_plus_period() -> None:
     row = classify(key(), ks(date(2026, 10, 24), due_override=date(2026, 12, 15)), TODAY, AFTER)
     assert row.due == date(2026, 12, 15) and row.status == "this_session"

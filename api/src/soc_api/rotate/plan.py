@@ -59,6 +59,15 @@ class Row:
         return f"{-days} days overdue" if days < 0 else f"in {days} days"
 
 
+def _just_rotated(key: KeyFile, ks: KeyState | None, today: date) -> bool:
+    """Rotated less than 15 days ago (half a 30-day period), so the next session leaves it
+    alone. Without this a 30-day key is always due before the session after next, and every
+    attended run would rotate it again the moment it was fresh. A date a person set wins."""
+    if ks is None or ks.due_override or key.period_days is None:
+        return False
+    return (today - ks.last_rotated).days * 2 < min(key.period_days, 30)
+
+
 def classify(key: KeyFile, ks: KeyState | None, today: date, after: date) -> Row:
     pending = bool(ks and ks.revoke_pending)
     last = ks.last_rotated if ks else None
@@ -73,7 +82,7 @@ def classify(key: KeyFile, ks: KeyState | None, today: date, after: date) -> Row
         status = "overdue"
     elif due <= today + timedelta(days=DUE_SOON_DAYS):
         status = "due_soon"
-    elif due < after:
+    elif due < after and not _just_rotated(key, ks, today):
         status = "this_session"
     else:
         status = "ok"
