@@ -114,7 +114,7 @@ services:
   # (initdb/20-hba.sh) and works only on the container's own socket.
   db:
     profiles: [db]
-    image: postgres:16.15-trixie@sha256:f9a7b9ebf6f56201f949db745e47bc423c0f0f8294bafe991cc10bf74b029657
+    image: postgres:16.16-trixie@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     restart: unless-stopped
     user: "999:999"
     # `db` is internal (no route out), and Docker publishes no port from an internal-only
@@ -376,7 +376,7 @@ services:
   # age-encrypted; restic encrypts again. The image is digest-pinned.
   offsite:
     profiles: [offsite]
-    image: restic/restic:0.19.1@sha256:136600b6ff6843d61d355f7f71f460a166429f35de6fd11b568fece3c9a4d510
+    image: restic/restic:0.20.0@sha256:93999df80d4ac6cb148e82d2ef1fe6a81996f17ff535e772723538211b31555a
     restart: "no"
     entrypoint: ["/usr/bin/restic"]
     command: ["version"]
